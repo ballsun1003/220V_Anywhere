@@ -1,0 +1,109 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2024 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2024.2 (lin64) Build 5239630 Fri Nov 08 22:34:34 MST 2024
+| Date         : Wed Apr 22 12:05:43 2026
+| Host         : user22-H410M-HD3P running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_control_sets -verbose -file top_ultimate_inverter_control_sets_placed.rpt
+| Design       : top_ultimate_inverter
+| Device       : xc7a35t
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Control Set Information
+
+Table of Contents
+-----------------
+1. Summary
+2. Histogram
+3. Flip-Flop Distribution
+4. Detailed Control Set Information
+
+1. Summary
+----------
+
++----------------------------------------------------------+-------+
+|                          Status                          | Count |
++----------------------------------------------------------+-------+
+| Total control sets                                       |    31 |
+|    Minimum number of control sets                        |    31 |
+|    Addition due to synthesis replication                 |     0 |
+|    Addition due to physical synthesis replication        |     0 |
+| Unused register locations in slices containing registers |    79 |
++----------------------------------------------------------+-------+
+* Control sets can be merged at opt_design using control_set_merge or merge_equivalent_drivers
+** Run report_qor_suggestions for automated merging and remapping suggestions
+
+
+2. Histogram
+------------
+
++--------------------+-------+
+|       Fanout       | Count |
++--------------------+-------+
+| Total control sets |    31 |
+| >= 0 to < 4        |     2 |
+| >= 4 to < 6        |     5 |
+| >= 6 to < 8        |     3 |
+| >= 8 to < 10       |     4 |
+| >= 10 to < 12      |     2 |
+| >= 12 to < 14      |     2 |
+| >= 14 to < 16      |     3 |
+| >= 16              |    10 |
++--------------------+-------+
+* Control sets can be remapped at either synth_design or opt_design
+
+
+3. Flip-Flop Distribution
+-------------------------
+
++--------------+-----------------------+------------------------+-----------------+--------------+
+| Clock Enable | Synchronous Set/Reset | Asynchronous Set/Reset | Total Registers | Total Slices |
++--------------+-----------------------+------------------------+-----------------+--------------+
+| No           | No                    | No                     |             155 |           52 |
+| No           | No                    | Yes                    |               0 |            0 |
+| No           | Yes                   | No                     |              61 |           20 |
+| Yes          | No                    | No                     |             167 |           44 |
+| Yes          | No                    | Yes                    |               0 |            0 |
+| Yes          | Yes                   | No                     |             122 |           35 |
++--------------+-----------------------+------------------------+-----------------+--------------+
+
+
+4. Detailed Control Set Information
+-----------------------------------
+
++----------------+------------------------------------+-------------------------------+------------------+----------------+--------------+
+|  Clock Signal  |            Enable Signal           |        Set/Reset Signal       | Slice Load Count | Bel Load Count | Bels / Slice |
++----------------+------------------------------------+-------------------------------+------------------+----------------+--------------+
+|  clk_IBUF_BUFG | uart_inst/tx_i_1_n_0               |                               |                1 |              1 |         1.00 |
+|  clk_IBUF_BUFG | bcd_inst_khz/count[2]_i_1_n_0      | start_bcd                     |                1 |              3 |         3.00 |
+|  clk_IBUF_BUFG | bcd_inst_mod/count[3]_i_1_n_0      | start_bcd                     |                1 |              4 |         4.00 |
+|  clk_IBUF_BUFG | uart_inst/tx_i_1_n_0               | uart_inst/shift_reg0          |                2 |              4 |         2.00 |
+|  clk_IBUF_BUFG | bcd_inst_adc/count[3]_i_1__0_n_0   | start_bcd                     |                1 |              4 |         4.00 |
+|  clk_IBUF_BUFG | uart_inst/byte_idx                 | uart_inst/shift_reg0          |                2 |              5 |         2.50 |
+|  clk_IBUF_BUFG | bcd_inst_mod/shift_reg[15]_i_1_n_0 | start_bcd                     |                3 |              5 |         1.67 |
+|  clk_IBUF_BUFG |                                    | safe_total_duty_r[8]_i_1_n_0  |                2 |              6 |         3.00 |
+|  clk_IBUF_BUFG |                                    | total_duty_r_reg_n_0_[15]     |                3 |              6 |         2.00 |
+|  clk_IBUF_BUFG |                                    | start_bcd                     |                4 |              7 |         1.75 |
+|  clk_IBUF_BUFG | dbR/E[0]                           |                               |                3 |              8 |         2.67 |
+|  clk_IBUF_BUFG | bcd_inst_mod/bcd[7]_i_1_n_0        |                               |                1 |              8 |         8.00 |
+|  clk_IBUF_BUFG | bcd_inst_khz/shift_reg[19]_i_1_n_0 | start_bcd                     |                3 |              8 |         2.67 |
+|  clk_IBUF_BUFG | bcd_inst_mod/shift_reg[15]_i_1_n_0 |                               |                3 |              8 |         2.67 |
+|  clk_IBUF_BUFG | bcd_inst_khz/shift_reg[19]_i_1_n_0 |                               |                4 |             10 |         2.50 |
+|  clk_IBUF_BUFG | bcd_inst_adc/shift_reg[27]_i_1_n_0 | start_bcd                     |                2 |             11 |         5.50 |
+|  clk_IBUF_BUFG | bcd_inst_khz/bcd[11]_i_1_n_0       |                               |                2 |             12 |         6.00 |
+|  clk_IBUF_BUFG | drdy                               |                               |                2 |             12 |         6.00 |
+|  clk_IBUF_BUFG | uart_inst/transmitting             | uart_inst/baud_cnt[0]_i_1_n_0 |                4 |             14 |         3.50 |
+|  clk_IBUF_BUFG | bcd_inst_adc/shift_reg[27]_i_1_n_0 |                               |                5 |             15 |         3.00 |
+|  clk_IBUF_BUFG | dbU/E[0]                           |                               |                5 |             15 |         3.00 |
+|  clk_IBUF_BUFG | dbD/cnt[0]_i_2__0_n_0              | dbD/cnt[0]_i_1__0_n_0         |                4 |             16 |         4.00 |
+|  clk_IBUF_BUFG |                                    | sd_tick_reg_i_1_n_0           |                4 |             16 |         4.00 |
+|  clk_IBUF_BUFG | dbR/cnt[0]_i_2__1_n_0              | dbR/cnt[0]_i_1__1_n_0         |                4 |             16 |         4.00 |
+|  clk_IBUF_BUFG | dbU/sel                            | dbU/clear                     |                4 |             16 |         4.00 |
+|  clk_IBUF_BUFG | bcd_inst_adc/bcd[15]_i_1_n_0       |                               |                3 |             16 |         5.33 |
+|  clk_IBUF_BUFG | dbL/cnt[0]_i_2__2_n_0              | dbL/cnt[0]_i_1__2_n_0         |                4 |             16 |         4.00 |
+|  clk_IBUF_BUFG | sd_tick                            |                               |                7 |             25 |         3.57 |
+|  clk_IBUF_BUFG |                                    | start_bcd_i_1_n_0             |                7 |             26 |         3.71 |
+|  clk_IBUF_BUFG | uart_inst/shift_reg0               |                               |                8 |             37 |         4.62 |
+|  clk_IBUF_BUFG |                                    |                               |               52 |            155 |         2.98 |
++----------------+------------------------------------+-------------------------------+------------------+----------------+--------------+
+
+

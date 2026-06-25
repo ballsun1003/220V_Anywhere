@@ -1,0 +1,24 @@
+#-----------------------------------------------------------
+# Vivado v2024.2 (64-bit)
+# SW Build 5239630 on Fri Nov 08 22:34:34 MST 2024
+# IP Build 5239520 on Sun Nov 10 16:12:51 MST 2024
+# SharedData Build 5239561 on Fri Nov 08 14:39:27 MST 2024
+# Start of session at: Wed Apr 22 12:05:23 2026
+# Process ID         : 451510
+# Current directory  : /home/user22/SynologyDrive/ondevice2/SoC/POW/POW.runs/impl_1
+# Command line       : vivado -log top_ultimate_inverter.vdi -applog -product Vivado -messageDb vivado.pb -mode batch -source top_ultimate_inverter.tcl -notrace
+# Log file           : /home/user22/SynologyDrive/ondevice2/SoC/POW/POW.runs/impl_1/top_ultimate_inverter.vdi
+# Journal file       : /home/user22/SynologyDrive/ondevice2/SoC/POW/POW.runs/impl_1/vivado.jou
+# Running On         : user22-H410M-HD3P
+# Platform           : Ubuntu
+# Operating System   : Ubuntu 24.04.4 LTS
+# Processor Detail   : Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz
+# CPU Frequency      : 800.000 MHz
+# CPU Physical cores : 6
+# CPU Logical cores  : 12
+# Host memory        : 16693 MB
+# Swap memory        : 32000 MB
+# Total Virtual      : 48693 MB
+# Available Virtual  : 44148 MB
+#-----------------------------------------------------------
+source top_ultimate_inverter.tcl -notrace

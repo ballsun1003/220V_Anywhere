@@ -1,0 +1,60 @@
+graph LR
+    %% 도메인(영역) 분리: 디지털 제어부 vs 아날로그 파워부
+
+    subgraph FPGA ["디지털 제어 영역 (FPGA)"]
+        direction TB
+        ADC_In("센서 데이터 (ADC)")
+
+        %% 메인 제어 루프
+        subgraph ControlLoop ["메인 제어 루프"]
+            direction TB
+            Feedback_Proc("피드백 연산<br/>(유효전력 추출 & 0.95Hz LPF)")
+            Sine_Envelope("60Hz 정현파 생성 &<br/>비례 제어(Envelope)")
+            SD_Mod("60kHz 시그마-델타 변조<br/>(SDM 밀도 변환)")
+            Edge_Ext("하강 에지 지연 보상기<br/>(최종 출력 턴오프 0.7uS 연장)")
+            
+            Feedback_Proc --> Sine_Envelope
+            Sine_Envelope --> SD_Mod
+            SD_Mod --> Edge_Ext
+        end
+
+        %% 보호 회로 (병렬 처리)
+        OCP_Logic("과전류 보호 로직<br/>(OCP Limit 감시)")
+
+        ADC_In --> Feedback_Proc
+        ADC_In --> OCP_Logic
+        
+        Routing("극성 라우팅<br/>(IN1 / IN2 출력)")
+        Edge_Ext --> Routing
+    end
+
+    subgraph PowerStage ["아날로그 전력 영역 (파워단)"]
+        direction TB
+        PD_In("USB-PD 20V<br/>전력 입력")
+        BTS("H-브리지 드라이버<br/>(BTS7960)")
+        LC_Filter("LC 필터<br/>(스위칭 노이즈 제거)")
+        Sensor("전류 센서<br/>(ACS712)")
+        Trans("저주파 변압기<br/>(전압 승압)")
+        AC_Out("최종 AC 220V 출력")
+
+        PD_In -->|"20V 직류 전력"| BTS
+        BTS -->|"고주파 스위칭 펄스"| LC_Filter
+        LC_Filter -->|"60Hz 교류 전류"| Sensor
+        Sensor -->|"60Hz 교류 전류"| Trans
+        Trans -->|"220V 승압 전압"| AC_Out
+    end
+
+    %% 도메인 간 교차 연결 (신호 및 피드백 흐름)
+    Routing -- "PDM 스위칭 신호<br/>(IN 핀)" --> BTS
+    OCP_Logic -- "강제 셧다운 신호<br/>(EN 핀 차단)" --> BTS
+    
+    Sensor -- "아날로그 전류 피드백" --> ADC_In
+
+    %% 스타일링
+    classDef fpga fill:#e3f2fd,stroke:#1565c0,stroke-width:2px;
+    classDef power fill:#fff3e0,stroke:#e65100,stroke-width:2px;
+    classDef alert fill:#ffebee,stroke:#c62828,stroke-width:2px,color:#c62828;
+    
+    class ADC_In,Feedback_Proc,Sine_Envelope,SD_Mod,Edge_Ext,Routing fpga;
+    class OCP_Logic alert;
+    class PD_In,BTS,LC_Filter,Sensor,Trans,AC_Out power;

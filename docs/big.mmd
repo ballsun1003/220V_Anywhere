@@ -1,0 +1,65 @@
+graph LR
+    %% --- 초기화 및 외부 입력 (Asynchronous/Combinational) ---
+    Start("시스템 전원 온") -->|"초기 1회 수행"| Init_LUT("SINE_LUT 1사분면 로딩<br/>Offset Ticks 계산")
+    UserInput("외부 입력:<br/>btnU/D btnR/L sw[15:0]") -.-> MainLoop
+    ACS712("ACS712 전류 센서 아날로그") -.->|"VAUXP6/N6"| XADC_Inst("XADC")
+
+    %% --- 메인 제어 루프 (Synchronous to 100MHz clk) ---
+    subgraph MainLoop ["메인 제어 루프 (always posedge clk)"]
+        %% 1. 입력 및 파라미터 업데이트
+        ParamUpdate("사용자 입력 데드타임 처리<br/>주파수 ModIndex 스펙 업데이트<br/>sample_limit 결정")
+        XADC_Inst --> |"DRDY 타이밍 맞춰"| ADC_Reg("adc_val 레지스터 업데이트")
+
+        %% 2. 60Hz 정현파 생성기
+        PhaseAcc("32-bit 위상 누적기<br/>phase_acc 업데이트") --> Polarity("polarity 추출<br/>부호 결정")
+        PhaseAcc --> LUT_Index("LUT 읽기 인덱스 계산<br/>quadrant 기준 반전 처리")
+        LUT_Index --> LUT_Read("current_sine_r 룩업")
+
+        %% 3. [핵심 기술] 유효 전류 추출 (동기 정류) 및 상시 보호
+        ADC_Reg --> AbsCurrent("abs_current_r 계산<br/>절댓값 추출")
+        ADC_Reg --> SyncRect{"polarity == 0?<br/>(전압 극성 확인)"}
+        SyncRect -- Yes --> RectPos("active_current_r = adc - ZERO")
+        SyncRect -- No --> RectNeg("active_current_r = ZERO - adc")
+
+        %% 4. [핵심 기술] 0.95Hz IIR LPF 노이즈 제거
+        RectPos & RectNeg --> |"active_current_r 인가"| LeakyInt("Leaky Integrator IIR LPF<br/>i_acc += active - i_avg")
+        LeakyInt --> |"2^24 시프트"| AvgCurrent("i_avg 유효 전류 평균값 추출")
+
+        %% 5. [핵심 기술] 비례 제어(Envelope AVR) 및 자원 최적화
+        AvgCurrent --> |"Gains sw[7:0] 곱셈"| AVR_Boost("AVR 보상 진폭 계산")
+        AVR_Boost --> |"분배법칙 사전 최적화"| ModMix("effective_mod_index_r 계산<br/>mod_index + AVR보상")
+        LUT_Read --> ModMix
+        ModMix --> Mult("정현파 비례 곱셈 (Multiply)<br/>사인파에 최종 변조계수 씌움")
+
+        %% 6. [핵심 기술] 하드웨어 지연 보상 및 안전장치
+        Mult --> DutyCalc("최종 듀티 total_duty_r 계산<br/>mult_res + pw_offset_ticks sw[15:8]")
+        DutyCalc --> Clamping("하드웨어 상한 클램핑<br/>0 ~ 3752 범위 고정") --> SafeDuty("safe_total_duty_r 완성")
+
+        %% 7. 과전류 보호 (상시 모니터링)
+        AbsCurrent --> OCP_Logic{"abs_current_r > OCP_LIMIT?<br/>(과전류 발생?)"}
+    end
+
+    %% --- 1차 시그마-델타 변조기 (Controlled by sd_tick) ---
+    SafeDuty --> SDM_Check{"sd_tick 타이밍?<br/>(sample_limit 도달)"}
+    SDM_Check -- Yes --> SDM_Core("1차 SDM 로직:<br/>1. err = X - Y_fb<br/>2. int1 += err<br/>3. next_out compare")
+    SDM_Check -- No --> PWM_Hold("이전 SDM 출력 유지")
+    SDM_Core & PWM_Hold --> PWM_Out("pwm_sig 결정")
+
+    %% --- 최종 출력 라우팅 및 셧다운 (Combinational) ---
+    PWM_Out --> Routing{"polarity == 0?<br/>(부호 기준)"}
+    Polarity --> Routing
+    Routing -- Positive --> RoutePos("IN1 = pwm_sig<br/>IN2 = 0")
+    Routing -- Negative --> RouteNeg("IN1 = 0<br/>IN2 = pwm_sig")
+
+    %% --- 비상 셧다운 override ---
+    OCP_Logic -- "Yes (OCP Trip)" --> OCP_Shutdown("EN1=0, EN2=0<br/>IN1=0, IN2=0<br/>(강제 셧다운)")
+    OCP_Logic -- "No (Safe)" --> Normal_Out("EN1=1, EN2=1<br/>Apply Routing (IN1, IN2)")
+
+    Normal_Out & OCP_Shutdown --> OutputPins("최종 출력 핀 연결")
+
+    %% --- UART 텔레메트리 (별도 파이프라인) ---
+    MainLoop -.-> UART_Timer("UART 타이머 0.5s 트리거")
+    UART_Timer --> BCD_Convert("bcd_sequential<br/>Sequential Double Dabble 변환")
+    ParamUpdate -.-> BCD_Convert
+    ADC_Reg -.-> BCD_Convert
+    BCD_Convert --> UART_TX("uart_simple<br/>파이프라인 UART 전송") --> TX_Pin("tx 핀 출력")
